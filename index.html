@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>타로하루</title>
+<meta name="claude:search" content="한국어 타로 웹앱 시제품. 테이블에 흩어진 카드를 손으로 휘저어 섞고, 펼친 카드에서 끌리는 순서대로 세 장을 뽑아 다섯 단계로 이어지는 긴 풀이를 읽고, 마음에 든 풀이는 간직해 두었다가 다시 본다. 흑백 화면에 카드 그림만 색을 갖는 잡지 같은 모바일 디자인. 타로 카드 뽑기, 연애 타로, pick a card tarot reading.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:500;font-display:swap;src:url(fonts/Pretendard-Medium.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
+:root{color-scheme:light;--page:#fff;--ink:#141414;--sub:#737373;--line:#e6e6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#ededed;color:var(--ink);font:400 15px/1.65 Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased}
+main{height:100%;max-width:480px;margin:auto;background:var(--page);color:var(--ink);overflow:hidden auto;container-type:size;transition:background .5s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:1.5px solid currentColor;outline-offset:3px}
+#nav{position:sticky;top:0;z-index:6;height:56px;display:flex;align-items:center;padding:0 12px;background:var(--page);transition:background .5s}
+#navtitle{flex:1;text-align:center;font-weight:400;font-size:14px}
+#word{flex:1;font-size:18px;font-weight:600;letter-spacing:-.03em;padding-left:12px}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;position:relative}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.keep[aria-pressed=true] svg{fill:currentColor}.ib.keep span{position:absolute;inset:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#snd[aria-pressed=false] .w,#snd[aria-pressed=true] .x{display:none}
+section{min-height:calc(100% - 56px);padding:0 24px;display:flex;flex-direction:column}
+section[hidden],[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2{font-size:19px;font-weight:600;line-height:1.5;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+small{font-size:13px;color:var(--sub)}.sub{color:var(--sub);font-size:14px}.mid{text-align:center;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 18px;background:var(--ink);color:var(--page);font-size:15px;font-weight:500;border-radius:8px;transition:opacity .25s}
+.btn:active{opacity:.75}.btn[disabled]{opacity:.25;cursor:default}
+.txt{min-height:44px;padding:0 10px;color:var(--sub);font-size:14px;align-self:center}
+.dock{position:sticky;bottom:0;z-index:4;margin:auto -24px 0;padding:24px 24px 20px;display:grid;gap:4px;background:linear-gradient(#0000,var(--page) 22px)}
+.card{display:block;position:relative;aspect-ratio:100/163;container-type:inline-size;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.8,.3,1)}
+.face,.back{position:absolute;inset:0;border-radius:3.2cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;box-shadow:0 10px 28px #0000002b,0 0 0 .5px #0000001f;overflow:hidden}
+.face{padding:3.4cqw;color:#141414;transform:rotateY(180deg)}
+.open{transform:rotateY(180deg)}.flat .face{transform:none}
+.art{display:block;height:135cqw;border-radius:1.4cqw;overflow:hidden}
+.art img{display:block;width:100%;height:100%;object-fit:cover}
+.face b{display:block;text-align:center;font-weight:600;font-size:6.8cqw;line-height:1.2;letter-spacing:-.02em;margin-top:3.6cqw;white-space:nowrap}
+.face i{display:block;text-align:center;font-style:normal;font-size:5.2cqw;line-height:1.3;margin-top:1.2cqw;color:#6b6b6b}
+@container (max-width:150px){.face i,.face .no{display:none}.face b{font-size:9.6cqw;margin-top:5.2cqw}}
+.back{background:#1b2a57 var(--backart) center/100% 100%}
+#toast{border-radius:8px;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:#141414;color:#fff;padding:10px 16px;width:max-content;max-width:calc(100% - 48px);text-align:center;font-size:13.5px;transition:opacity .3s;pointer-events:none}#toast:empty{opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="main" data-tone="light">
+<header id="nav">
+<button class="ib" id="navback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="navtitle"></span><span id="word">타로하루</span>
+<button class="ib" id="snd" aria-pressed="false" aria-label="카드 소리 켜기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.6 7.6 0 010 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button class="ib keep" id="keepnav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span></span></button>
+<button class="ib" id="tosaved" aria-label="간직한 풀이"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+</header>
+
+<style>
+#fan{position:relative;height:calc(var(--w)*2.06);margin:4px 0 0;flex:none;--w:min(15.5cqh,31cqw,128px)}
+#fan button{position:absolute;left:50%;top:9%;width:var(--w);margin-left:calc(var(--w)/-2);transform-origin:50% 120%;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+#fan .face{box-shadow:0 8px 22px #0000002e,0 0 0 .5px #00000026}
+#fan{touch-action:pan-y}#fan img{-webkit-user-drag:none;user-select:none}#fan .face b,#fan .face i,#fan .face .no{display:none}#fan .art{height:100%}
+h1{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-.015em;text-wrap:balance}#lead{text-align:center;display:grid;justify-items:center;margin:6px 0 26px}#lead small{margin:6px 0 18px}#lead .btn{width:184px;min-height:48px}.topic small{margin-top:1px}
+#tabs{display:flex;gap:22px;position:sticky;top:56px;z-index:5;background:var(--page);margin:0 -24px;padding:0 24px;border-bottom:1px solid var(--line)}#tabs button{height:46px;font-size:15px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}#tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+#topics .row{display:flex;align-items:center;border-top:1px solid var(--line)}#topics .row:first-child,#topics .topic{border-top:0}#topics .topic{grid-template-columns:46px minmax(0,1fr);flex:1}
+.heart{flex:none;width:44px;height:48px;display:grid;place-items:center;color:#8c8c8c}#topics .heart{margin-right:-11px}.heart svg{width:21px;height:21px;stroke-width:1.4;transition:transform .2s}.heart:active svg{transform:scale(.82)}.heart[aria-pressed=true]{color:var(--ink)}.heart[aria-pressed=true] svg{fill:currentColor}
+#lead>div{display:flex;gap:8px}#nolike{padding:64px 0;text-wrap:initial}#topics{min-height:264px}
+.topic{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:13px 0;text-align:start;border-top:1px solid var(--line)}
+.topic img{display:block;width:46px;height:46px;border-radius:8px;object-fit:cover}
+.topic b{display:block;text-wrap:balance;font-weight:500;font-size:15.5px;line-height:1.45;letter-spacing:-.01em}.topic small{display:block;line-height:1.5}
+.topic svg{width:18px;height:18px;color:#9a9a9a}
+#foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:14px 0 10px;border-top:1px solid var(--line)}#foot .txt{padding:0;color:var(--ink);font-size:13.5px}
+</style>
+<section id="home">
+<div id="fan" inert aria-hidden="true"></div>
+<div id="lead"><h1></h1><small></small><div><button class="btn" id="leadgo">시작하기</button></div></div>
+<button class="topic" id="resume" hidden><img alt=""><span><b>보던 풀이 이어 보기</b><small id="resumemsg"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<div id="tabs" role="tablist"></div>
+<div id="topics"></div>
+<div id="foot"><small>재미로 보는 타로예요</small><button class="txt" id="todeck">카드 22장 보기</button></div>
+</section>
+
+<style>
+#felt{padding-top:10px;gap:4px}
+#cloth{flex:1;margin:0 -14px;min-height:330px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#cloth button{position:absolute;left:0;top:0;width:var(--w);will-change:transform;touch-action:none}
+#cloth .card{transition:transform .25s}#cloth .back{box-shadow:0 0 0 .5px #e3c27a99,0 3px 9px #1a18144d}
+.wash button{pointer-events:none}
+#cloth .lift .card{transform:translateY(-8%)}#cloth [aria-pressed=true] .card{transform:translateY(-16%)}
+#cloth[data-four] .card{scale:var(--b,1);transition:scale .4s,transform .2s,opacity .25s}#cloth[data-four] button .card{transform:none}#cloth[data-four] [aria-pressed=true]::after{content:none}
+#cloth [aria-pressed=true] .back{box-shadow:0 0 0 2.5px #d9b263,0 8px 20px #1a181459}#cloth [aria-pressed=true]::after{content:attr(data-n);position:absolute;left:0;right:0;bottom:calc(116% + 6px);font-weight:600;font-size:15px;line-height:1;text-align:center}
+/* 카드 밑에 까는 천 */
+main[data-tone=stage]{--page:#e2e0dc;--ink:#141414;--sub:#66635e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .5' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E") 0 0/160px,radial-gradient(120% 75% at 50% 42%,#f3f2ef,#e2e0dc 78%);}
+main[data-tone=stage] #nav{background:none}main[data-tone=stage] .dock{background:none}
+#cloth::before{content:"";position:absolute;inset:8px 4px;border:1px solid #b8924a;outline:1px solid #b8924a66;outline-offset:-5px;border-radius:3px;opacity:.8;pointer-events:none}
+#cloth::after{content:"";position:absolute;left:50%;top:50%;width:min(78cqw,300px);aspect-ratio:1;transform:translate(-50%,-50%);background:var(--motif) center/contain no-repeat;opacity:.16;pointer-events:none;z-index:0}
+#cloth::after{transition:opacity .4s}#cloth[data-four]::after{opacity:0}#cloth .back::after{content:"";position:absolute;inset:0;background:#e9e7e3;opacity:0;transition:opacity .25s}#cloth[data-four]:has([aria-pressed=true]) [aria-pressed=false] .back::after{opacity:.5}
+</style>
+<section id="felt" hidden>
+<h2 id="felthead"></h2>
+<p class="sub mid" id="feltmsg" aria-live="polite"></p>
+<div id="cloth"></div>
+<div class="dock"><button class="btn" id="feltgo"></button></div>
+</section>
+
+<style>
+#three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,4vw,22px);width:min(100%,90cqh);margin:auto auto 0;perspective:1200px}
+#three button{display:grid;gap:16px;justify-items:center;color:var(--sub);font-size:13px}
+#three .card{width:100%}#three .back{box-shadow:0 0 0 .5px #e3c27a99,0 4px 12px #1a181438}
+#three button{transition:color .4s}#three .now{color:var(--ink)}#three .now:not(.up) .card{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-6px)}}
+#three.four{grid-template-columns:repeat(2,minmax(0,1fr));width:min(74%,47cqh);gap:16px 20px}#three.four button{gap:8px}
+#three.one{grid-template-columns:1fr;width:min(56%,36cqh)}#three.one button{gap:0}#three button[hidden]{display:none}#three.one .now:not(.up) .card{animation:none}
+#tabmsg{margin:18px 0 auto;min-height:1.6em}
+</style>
+<section id="table" hidden>
+<h2 id="tabhead" aria-live="polite" style="margin-top:10px"></h2>
+<div id="three"></div>
+<p class="sub mid" id="tabmsg"></p>
+<div class="dock"><button class="btn" id="listen"></button><button class="txt" data-home>처음부터 다시</button></div>
+</section>
+
+<style>
+#bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:2px;margin:0 -24px;background:var(--line)}#bar i{height:2px}#bar .on{background:var(--ink)}
+.who{display:flex;gap:20px;align-items:flex-end;padding:22px 0 24px}.who .card{width:84px;flex:none}
+.who div+div b{display:block;font-weight:600;font-size:20px;line-height:1.4;letter-spacing:-.02em}.who div+div em{display:block;font-style:normal;font-size:14px;color:var(--sub)}
+.body h3{font-size:18px;font-weight:600;line-height:1.5;letter-spacing:-.02em;margin:0 0 14px}
+.body p{font-size:16px;line-height:1.95;color:#262626;margin:0 0 1.2em;text-wrap:pretty}
+#say{cursor:pointer;padding-top:4px}#say p{animation:rise 1.6s ease-out both}#say.all p{animation-duration:.45s;animation-delay:0s!important}
+@keyframes rise{from{opacity:0}}
+#skip{align-self:flex-start;padding:0}
+#readdock{display:flex;gap:4px;margin-top:auto}#readdock .btn{flex:1}#prev{width:44px;height:52px;margin-left:-12px}
+</style>
+<section id="read" hidden>
+<div id="bar" aria-hidden="true"></div>
+<div class="who"><div id="big"></div><div><small id="herorank"></small><b id="heroname"></b><em id="herokey"></em></div></div>
+<div class="body" id="say"></div><button class="txt" id="skip">다른 카드 볼래요</button>
+<div class="dock" id="readdock"><button class="ib" id="prev" aria-label="이전 단계"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="next"></button></div>
+</section>
+
+<style>
+#end{align-items:center;padding-top:12px}
+#endcard{width:max(140px,min(54%,38cqh,220px));margin-top:auto}
+.quote{font-size:18.5px;font-weight:600;line-height:1.6;letter-spacing:-.02em;text-wrap:balance;white-space:pre-line}
+#sum{text-align:center;margin:34px 0 12px}
+#end .acts{display:grid;width:100%;margin-top:auto;padding:32px 0 24px;gap:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.line{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border:1px solid #d6d6d6;border-radius:8px;font-size:14.5px;font-weight:500}.line svg{width:18px;height:18px;stroke-width:1.5}.line:active{background:#f5f5f5}#all{scroll-margin-top:56px;width:100%;padding:30px 0 40px;border-top:1px solid var(--line)}
+.body h3:not(:first-child){margin-top:34px}
+</style>
+<section id="end" hidden>
+<div id="endcard"></div>
+<p class="quote" id="sum"></p>
+<p class="sub mid" id="endmsg"></p>
+<div class="acts"><button class="btn" id="nextcard"></button><div class="pair"><button class="line keep" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span></span></button><button class="line" id="openall" aria-expanded="false" aria-controls="all">전체 풀이 보기</button></div><button class="line" id="endhome">처음으로</button></div>
+<div id="all" hidden><div class="body" id="alltext"></div></div>
+</section>
+
+<style>
+#list button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;align-items:center;text-align:start;width:100%;padding:18px 0;border-bottom:1px solid var(--line)}
+#list img{display:block;width:56px;height:84px;object-fit:cover;border-radius:6px}#list b{display:block;font-weight:600;font-size:16px;line-height:1.5}#list em{display:block;font-style:normal;font-size:14px;line-height:1.55;margin:2px 0 6px}
+#empty{margin:auto;display:grid;gap:22px;justify-items:center;width:100%}#empty .card{width:84px}
+#saved>small,#deck>small{margin-top:auto;padding:28px 0 22px;text-align:center;text-wrap:balance}
+#deck{padding-bottom:36px}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;padding:14px 0 8px}
+#kept .quote{padding-bottom:30px;margin-bottom:32px;border-bottom:1px solid var(--line)}#kept .body{padding-bottom:36px}
+</style>
+<section id="saved" hidden>
+<div id="list"></div>
+<div id="empty"><span class="card"><span class="back"></span></span><p class="sub mid">간직한 풀이가 여기에 모여요</p><button class="btn" id="emptygo">카드 뽑으러 가기</button></div>
+<small>이 기기의 이 브라우저에만 저장돼요. 방문 기록을 지우면 함께 사라질 수 있어요.</small>
+</section>
+<section id="deck" hidden>
+<div id="grid"></div>
+</section>
+<section id="kept" hidden>
+<div class="who"><div id="kcard"></div><div><small id="olddate"></small><b id="kname"></b><em id="kkey"></em></div></div>
+<p class="quote" id="oldsum"></p><div class="body" id="old"></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="deck.js"></script>
+<script src="readings.js"></script>
+<script src="readings-coming.js"></script>
+<script src="readings-message.js"></script>
+<script src="readings-pick.js"></script>
+<script src="topics.js"></script>
+<script>
+{
+const CARDS=DECK;
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ell=(n,rx,ry,o)=>Array.from({length:n},(_,i)=>`<ellipse cx='50' cy='81.5' rx='${rx}' ry='${ry}' transform='rotate(${i*180/n} 50 81.5)' opacity='${o}'/>`).join('');
+const art=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 163'><rect width='100' height='163' fill='#1b2a57'/><g fill='none' stroke='#e3c27a' stroke-width='.55'><rect x='5' y='5' width='90' height='153' opacity='.75'/><rect x='7.4' y='7.4' width='85.2' height='148.2' opacity='.35'/>${ell(18,35,13,.62)}${ell(12,17,6,.8)}<circle cx='50' cy='81.5' r='36.6' opacity='.6'/><path d='M50 18v18M41 27h18M50 127v18M41 136h18' opacity='.7'/><path d='M50 21c.7 4.300 1.700 5.300 6 6c-4.300.7-5.300 1.700-6 6c-.7-4.300-1.700-5.300-6-6c4.300-.7 5.300-1.700 6-6zM50 130c.7 4.300 1.700 5.300 6 6c-4.300.7-5.300 1.700-6 6c-.7-4.300-1.700-5.300-6-6c4.300-.7 5.300-1.700 6-6z' fill='#e3c27a' stroke='none'/></g></svg>`;
+document.documentElement.style.setProperty('--backart',`url("data:image/svg+xml,${encodeURIComponent(art)}")`);
+document.documentElement.style.setProperty('--motif',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='#4d4a45' stroke-width='.35'>${Array.from({length:24},(_,i)=>`<ellipse cx='50' cy='50' rx='47' ry='19' transform='rotate(${i*7.5} 50 50)'/>`).join('')}<circle cx='50' cy='50' r='48.500'/></g></svg>`)}")`);
+const BACK='<span class="card"><span class="back"></span></span>';
+const face=c=>`<span class="face"><span class="art"><img src="cards/${c.id}.jpg" alt="${c.alt}"></span><b><span class="no">${c.no}. </span>${c.name}</b><i>${c.key}</i></span>`;
+const flat=c=>`<span class="card flat">${face(c)}</span>`;
+const ord=['첫','두','세','네'],nth=k=>ord[k]+' 번째';
+let S={topic:'heart',view:'home',deal:[],picks:[],up:[],done:[],cur:0,at:0};
+const topic=()=>TOPICS.find(t=>t.id===S.topic)||TOPICS[0];
+const card=k=>{const c=CARDS.find(c=>c.id===S.deal[k]);return{...c,...topic().read[c.id]}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const TONE={deck:'light',home:'light',saved:'light',end:'light',felt:'stage',table:'stage',read:'light',kept:'light'};
+function show(v){S.view=v;for(const s of document.querySelectorAll('section'))s.hidden=s.id!==v;const m=$('main');m.scrollTop=0;m.dataset.tone=TONE[v];
+  const flow=v==='felt'||v==='table'||v==='read'||v==='end',deep=v==='saved'||v==='kept'||v==='deck';
+  $('navback').hidden=v==='home';$('navback').innerHTML=deep?CL:XI;$('navback').setAttribute('aria-label',v==='kept'?'목록으로':'처음으로 나가기');
+  $('word').hidden=v!=='home';$('navtitle').hidden=v==='home';$('navtitle').textContent=v==='deck'?'카드':deep?'간직한 풀이':topic().name;
+  $('snd').hidden=v!=='felt';$('keepnav').hidden=!(v==='read'||v==='end'||v==='kept');$('tosaved').hidden=v!=='home';
+  ({deck:drawDeck,home:drawHome,saved:drawSaved,kept:drawKept,felt(){},table:drawTable,read:drawRead,end:drawEnd})[v]()}
+// 간직한 풀이: 저장 당시의 글을 통째로 담아 두어서, 나중에 풀이를 고쳐도 그때 읽은 그대로 보여요
+const XI=$('navback').innerHTML,CL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const KEY='tarot-kept-v1',esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let mem=[];const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(a))mem=a.filter(k=>k&&k.key&&Array.isArray(k.steps)&&CARDS.some(c=>c.id===k.card))}catch{}return mem};
+const store=a=>{mem=a;try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{return false}};
+let toastT;const toast=t=>{$('toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2600)};
+let shownKeep=null;const target=()=>{if(S.view==='kept')return shownKeep;const c=card(S.cur);return{key:S.topic+'-'+c.id,card:c.id,topic:topic().name,sum:c.sum,heads:topic().steps,steps:c.steps}};
+function markKeep(){const k=target();if(!k)return;const on=load().some(x=>x.key===k.key);for(const b of document.querySelectorAll('.keep')){b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'간직했어요':'간직하기'}}
+for(const b of document.querySelectorAll('.keep'))b.onclick=()=>{const k=target(),a=load(),on=a.some(x=>x.key===k.key);
+  const ok=store(on?a.filter(x=>x.key!==k.key):[{...k,at:k.at||Date.now()},...a]);markKeep();toast(on?'간직한 풀이에서 뺐어요':ok?'간직했어요':'이 브라우저에서는 창을 닫기 전까지만 간직돼요')};
+const day=t=>{const d=new Date(t);return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+// 첫 화면 카드: 누른 카드가 가운데 맨 앞으로 와요
+const FAN=['lovers','priestess','star','empress','sun'];let front=2;
+$('fan').innerHTML=FAN.map((id,i)=>{const c=CARDS.find(c=>c.id===id);return`<button data-i="${i}" aria-label="${c.name} 카드 앞으로">${flat(c)}</button>`}).join('');
+const DESC={newyear:'무엇이, 언제, 누구와 달라지는지',treat:'곧 축하받을 일과 그날의 모습',signs:'지금 내 앞에 온 신호 세 가지',yesno:'되는지 안 되는지부터 말해 드려요',twist:'막힌 일이 뒤집히는 순간',lastcall:'누가, 왜 연락하는지',deleted:'썼다 지운 말과 보내지 못한 이유',heart:'겉과 다른 진짜 속마음',nextlove:'생김새부터 둘이 사귀는 모습까지',unaware:'내 주변의 그 사람과 티 나는 순간',ending:'갈림길과 마지막 모습',coming:'어떤 사람이 어떻게 다가오는지',behind:'부러워하는 것과 오해하는 것',message:'지금 나에게 필요한 말',warning:'그만할 것과 지켜야 할 것',charm:'나만 단점인 줄 아는 내 매력'};
+function drawFan(){[...$('fan').children].forEach((e,i)=>{const d=(i-front+7)%5-2,on=!d;e.style.transform=`translate(${d*41}%,${Math.abs(d)*3-(on?3:0)}%) rotate(${d*6.5}deg) scale(${on?1.05:1})`;e.style.zIndex=9-Math.abs(d);e.classList.toggle('side',!on)});const t=TOPICS.find(t=>t.id==='newyear');$('lead').children[0].textContent=t.title;$('lead').children[1].textContent='카드를 섞고 한 장 뽑아요. 3분 정도 걸려요'}
+function drawHome(){drawFan();
+  const n=load().length;$('tosaved').setAttribute('aria-label',n?`간직한 풀이 ${n}개`:'간직한 풀이');const r=S.back&&S.deal.length>2&&S.picks.length;$('resume').hidden=!r;if(r){$('resume').querySelector('img').src=`cards/${card(S.cur).id}.jpg`;$('resumemsg').textContent=topic().name}}
+function drawSaved(){const a=load();$('empty').hidden=!!a.length;$('list').innerHTML=a.map((k,i)=>{const c=CARDS.find(c=>c.id===k.card);return`<button data-i="${i}"><img src="cards/${c.id}.jpg" alt=""><span><b>${c.name}</b><em>${esc(k.sum)}</em><small>${esc(k.topic)}, ${day(k.at)}</small></span></button>`}).join('')}
+function drawKept(){const k=shownKeep;if(!k)return show('saved');const c=CARDS.find(c=>c.id===k.card);$('kcard').innerHTML=flat(c);$('kname').textContent=c.name;$('kkey').textContent=c.key;$('oldsum').textContent=String(k.sum).replace(', ',',\n');$('olddate').textContent=`${k.topic}, ${day(k.at)}`;
+  $('old').innerHTML=k.steps.map((s,i)=>`<h3>${esc((k.heads||TOPICS[0].steps)[i]||'')}</h3>`+s.map(t=>`<p>${esc(t)}</p>`).join('')).join('');markKeep()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){shownKeep=load()[+b.dataset.i];show('kept')}};
+$('tosaved').onclick=()=>show('saved');$('emptygo').onclick=()=>show('home');
+// 위쪽 나가기 버튼: 풀이를 보던 중이면 고른 카드를 남겨 두고 첫 화면으로 가요
+function leave(){if(S.view==='felt'){run++;phase='';hand=null;hiss(0);S.picks=[];S.spread=false;S.back=''}else S.back=S.view;show('home')}
+$('navback').onclick=()=>S.view==='kept'?show('saved'):S.view==='saved'||S.view==='deck'?show('home'):leave();
+$('todeck').onclick=()=>show('deck');
+function drawDeck(){if(!$('grid').firstChild)$('grid').innerHTML=CARDS.map(flat).join('')}
+$('resume').onclick=()=>show(S.back);
+function restart(){run++;S={topic:S.topic,view:'home',deal:[],picks:[],up:[],done:[],cur:0,at:0,back:''};show('home')}
+
+// 테이블: 카드 22장이 섞기, 모으기, 펼치기 내내 같은 카드로 움직여요
+const N=22,cloth=$('cloth');cloth.innerHTML=Array.from({length:N},(_,i)=>`<button data-k="${i}" aria-label="${i+1}번째 뒷면 카드" aria-pressed="false">${BACK}</button>`).join('');
+const C=[...cloth.children].map((e,i)=>({e,x:0,y:0,r:0,vx:0,vy:0,vr:0,z:i}));
+let W=0,H=0,cw=0,ch=0,phase='',run=0,hand=null,idle=0;
+const rnd=a=>(Math.random()-.5)*2*a,wait=t=>new Promise(r=>setTimeout(r,calm?0:t));
+const size=()=>{W=cloth.clientWidth;H=cloth.clientHeight;cw=Math.min(W*.225,H*.2,120);ch=cw*1.66;cloth.style.setProperty('--w',cw+'px')};
+const put=c=>{c.e.style.transform=`translate(${c.x-cw/2}px,${c.y-ch/2}px) rotate(${c.r}deg)`;if(c.e.style.zIndex!=c.z)c.e.style.zIndex=c.z};
+const io=t=>t<.5?4*t*t*t:1-(2-2*t)**3/2,out=t=>1-(1-t)**3;
+// 모든 카드를 목표 위치로 옮기기
+function go(to,ms,stag=0,ease=io){const id=run,A=C.map(c=>({x:c.x,y:c.y,r:c.r,t:to(c)}));if(calm)ms=stag=0;
+  return new Promise(res=>{let t0;const f=now=>{if(id!==run)return;t0??=now;let live=false;C.forEach((c,i)=>{const a=A[i],p=ms?Math.max(0,Math.min(1,(now-t0-c.z*stag)/ms)):1,e=ease(p);if(p<1)live=true;c.x=a.x+(a.t.x-a.x)*e;c.y=a.y+(a.t.y-a.y)*e;c.r=a.r+(a.t.r-a.r)*e;put(c)});hiss(live?.5:0);live?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+
+// 휘저어 섞기: 손이 지나가는 곳의 카드가 밀리고, 비껴 맞으면 돌아가요
+function wash(){const id=run;let last=performance.now(),T=0,sw=0,H1=null;
+  const f=now=>{if(id!==run||phase!=='wash')return;const dt=Math.min(2.2,(now-last)/16.7);last=now;
+    const hs=[];if(hand){const k=.45*dt;const nx=hand.x+(hand.tx-hand.x)*Math.min(1,k),ny=hand.y+(hand.ty-hand.y)*Math.min(1,k);hs.push({x:nx,y:ny,vx:(nx-hand.x)/dt,vy:(ny-hand.y)/dt});hand.x=nx;hand.y=ny;idle=now+2500}
+    else if(now>idle&&!calm){T+=dt/60;const P=[0,1].map(i=>{const d=i?-1:1,a=T*3.7*d+i*Math.PI,g=1+.22*Math.sin(T*.9+i*2);return{x:W*(.5+d*-.17)+Math.cos(a)*W*.23*g,y:H*.5+Math.sin(a)*H*.27*g}});if(H1)P.forEach((p,i)=>hs.push({...p,vx:(p.x-H1[i].x)/dt,vy:(p.y-H1[i].y)/dt}));H1=P}
+    if(hand||now<=idle)H1=null;
+    const R=cw*1.25;let sp=0;
+    for(const c of C){for(const h of hs){const dx=c.x-h.x,dy=c.y-h.y,d=Math.hypot(dx,dy);if(d<R){const g=(1-d/R)*(.3+.5*c.z/N)*dt;c.vx+=(h.vx-c.vx)*Math.min(1,g);c.vy+=(h.vy-c.vy)*Math.min(1,g);c.vr+=(dx*h.vy-dy*h.vx)/(R*R)*34*g}}}
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=C[i],b=C[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<cw*.9){const m=.03*dt,vx=(b.vx-a.vx)*m,vy=(b.vy-a.vy)*m;a.vx+=vx;a.vy+=vy;b.vx-=vx;b.vy-=vy;if(d<cw*.5&&hs.length){const q=.12*dt*(1-d/(cw*.5));a.vx-=dx/d*q*3;a.vy-=dy/d*q*3;b.vx+=dx/d*q*3;b.vy+=dy/d*q*3}}}
+    const ax=W/2-cw*.6,ay=H/2-ch*.5,fr=.91**dt;
+    for(const c of C){const ex=Math.abs(c.x-W/2)-ax,ey=Math.abs(c.y-H/2)-ay;if(ex>0)c.vx-=Math.sign(c.x-W/2)*ex*.05*dt;if(ey>0)c.vy-=Math.sign(c.y-H/2)*ey*.05*dt;
+      c.vx*=fr;c.vy*=fr;c.vr*=fr;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;sp+=Math.hypot(c.vx,c.vy)}
+    if(sp>12&&(sw+=dt)>5){sw=0;const a=C[Math.floor(Math.random()*N)],b=C.find(q=>q.z===(a.z+1)%N);if(Math.hypot(a.x-b.x,a.y-b.y)>cw*.5)[a.z,b.z]=[b.z,a.z]}
+    C.forEach(put);hiss(Math.min(1,sp/75));requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+// 부채꼴 자리: 좁은 화면은 두 줄, 넓은 화면은 한 줄
+const rows=()=>W<640?2:1;
+function slot(row,u){const n=N/rows(),t=u/(n-1)*2-1,pad=cw*.62;return{x:pad+(W-2*pad)*u/(n-1),y:H*(rows()===2?[.29,.76][row]:.5)+t*t*cw*.26-cw*.1,r:t*9}}
+const home=c=>{const n=N/rows();return slot(Math.floor(c.z/n),c.z%n)};
+async function ribbon(){const id=run,n=N/rows();
+  for(let w=0;w<rows();w++){await go(c=>{const k=Math.floor(c.z/n);return k<w?home(c):{...slot(w,0),x:slot(w,0).x+(c.z%5)*.4}},w?260:380);if(id!==run)return;
+    if(calm)continue;await new Promise(res=>{let t0;const f=now=>{if(id!==run)return;t0??=now;const p=Math.min(1,(now-t0)/950),u=io(p)*(n-1);for(const c of C)if(c.z>=w*n){const q=slot(w,c.z<(w+1)*n?Math.min(c.z%n,u):w<rows()-1?0:u);c.x=q.x;c.y=q.y;c.r=q.r;put(c)}hiss(p<1?.75:0);p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+  await go(home,120)}
+
+// 네 장만 놓기: 맨 위 네 장이 자리로 가고, 나머지는 아래로 빠져요
+const big=()=>W>=640?Math.min(H*.72/ch,W*.2/cw,2):Math.min(H*.455/ch,W*.37/cw,2);
+const spot4=k=>{const b=big(),gx=cw*b*1.13,gy=ch*b*1.07;cloth.style.setProperty('--b',b);return W>=640?{x:W/2+(k-1.5)*gx,y:H/2,r:0}:{x:W/2+(k%2-.5)*gx,y:H/2+(k<2?-.5:.5)*gy,r:0}};
+const in4=c=>c.z>=N-4;
+async function lay4(){const id=run;spot4(0);cloth.dataset.four=1;await go(c=>in4(c)?{x:W/2,y:H/2-c.z*.5,r:0}:{x:W/2,y:H+ch,r:0},420);if(id!==run)return;C.forEach(c=>c.e.style.visibility=in4(c)?'':'hidden');
+  for(let k=0;k<4;k++){await go(c=>c.z===N-1-k?spot4(k):{x:c.x,y:c.y,r:c.r},300,0,out);if(id!==run)return}}
+// 4장 주제: 22장을 쫙 펼쳤다가 네 묶음으로 모아요
+async function spread4(){const id=run;$('feltmsg').textContent='카드를 펼치고 있어요';await ribbon();if(id!==run)return;$('feltmsg').textContent='네 묶음으로 나눌게요';await wait(calm?120:750);if(id!==run)return;
+  spot4(0);cloth.dataset.four=1;await go(c=>{const t=N-1-c.z,p=spot4(t%4);return{x:p.x,y:p.y-Math.floor(t/4)*.7,r:0}},620,18,out);if(id!==run)return;C.forEach(c=>c.e.style.visibility=in4(c)?'':'hidden')}
+const seat=c=>topic().pick?(in4(c)?spot4(N-1-c.z):{x:W/2,y:H+ch,r:0}):home(c);
+async function startWash(){const id=++run;phase='open';S.spread=false;S.picks=[];hand=null;size();cloth.className='wash';delete cloth.dataset.four;C.forEach(c=>c.e.style.visibility='');drawPick();
+  $('felthead').textContent=topic().think;$('feltmsg').textContent='카드를 손으로 휘저어 섞을 수 있어요';$('feltgo').textContent='다 섞었어요';$('feltgo').disabled=true;
+  C.forEach((c,i)=>{c.z=i;c.x=W/2+i*.3;c.y=H/2-i*.5;c.r=0;c.vx=c.vy=c.vr=0;put(c)});await wait(350);if(id!==run)return;
+  await go(()=>{const a=Math.random()*6.283,q=Math.sqrt(Math.random());return{x:W/2+Math.cos(a)*q*(W/2-cw*.7),y:H/2+Math.sin(a)*q*(H/2-ch*.55),r:rnd(100)}},800,14,out);if(id!==run)return;
+  phase='wash';idle=0;$('feltgo').disabled=false;wash()}
+async function gather(){const id=++run,ok=()=>id===run;phase='gather';hand=null;$('feltgo').disabled=true;$('feltmsg').textContent='카드를 모으고 있어요';
+  C.forEach(c=>{c.r=((c.r+90)%180+180)%180-90});
+  await go(c=>({x:W/2+rnd(cw*.14),y:H/2+rnd(cw*.12),r:rnd(13)}),620,16);if(!ok())return;
+  await go(c=>({x:W/2+rnd(3),y:H/2-c.z*.5,r:rnd(3)}),200);if(!ok())return;await wait(90);
+  await go(c=>({x:W/2,y:H/2-c.z*.5,r:0}),130);if(!ok())return;await wait(260);
+  await go(c=>c.z>=11?{x:W/2+cw*.62,y:H/2-c.z*.5-cw*.08,r:4}:{x:W/2-cw*.5,y:H/2-c.z*.5,r:-2},380);if(!ok())return;await wait(140);
+  C.forEach(c=>c.z=(c.z+11)%N);await go(c=>({x:W/2,y:H/2-c.z*.5,r:0}),400);if(!ok())return;await wait(220);
+  S.deal=topic().pick?shuffle(Object.keys(topic().read)):shuffle(CARDS.map(c=>c.id)).slice(0,3);await(topic().pick?spread4():ribbon());if(!ok())return;ready()}
+function ready(){phase='pick';S.spread=true;hiss(0);cloth.className='';[...C].sort((a,b)=>a.z-b.z).forEach(c=>{const k=topic().pick?N-1-c.z:c.z;c.e.dataset.k=k;c.e.setAttribute('aria-label',`${k+1}번째 뒷면 카드`);c.e.style.visibility=topic().pick&&!in4(c)?'hidden':''});
+  $('felthead').textContent=topic().pick?'가장 끌리는 카드를 골라 주세요':'끌리는 순서대로 세 장을 골라 주세요';$('feltgo').textContent=topic().pick?'이 카드로 볼게요':'고른 카드 보기';drawPick()}
+const toggle=k=>{const i=S.picks.indexOf(k);if(i>=0)S.picks.splice(i,1);else if(topic().pick)S.picks=[k];else if(S.picks.length<3)S.picks.push(k);drawPick()};
+function drawPick(){for(const c of C){const i=phase==='pick'?S.picks.indexOf(+c.e.dataset.k):-1;c.e.setAttribute('aria-pressed',i>=0);c.e.dataset.n=topic().pick?'':i+1}
+  if(phase!=='pick')return;const n=S.picks.length;if(topic().pick){$('feltgo').disabled=!n;$('feltmsg').textContent='다른 카드도 나중에 볼 수 있어요';return}$('feltgo').disabled=n<3;$('feltmsg').textContent=n<3?`${ord[n]} 번째로 끌리는 카드는 어떤 거예요?`:'바꾸려면 고른 카드를 다시 눌러 주세요'}
+const at=e=>{const b=cloth.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+let over=null;const hover=e=>{const b=e&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#cloth button')||null;if(b!==over){over?.classList.remove('lift');b?.classList.add('lift');over=b}};
+cloth.onpointerdown=e=>{e.preventDefault();try{cloth.setPointerCapture(e.pointerId)}catch{}const[x,y]=at(e);if(phase==='wash')hand={x,y,tx:x,ty:y};else if(phase==='pick')hover(e)};
+cloth.onpointermove=e=>{if(phase==='wash'&&hand)[hand.tx,hand.ty]=at(e);else if(phase==='pick')hover(e)};
+cloth.onpointerup=e=>{hand=null;if(phase==='pick'){hover(e);const b=over;hover(null);if(b)toggle(+b.dataset.k)}};
+cloth.onpointercancel=cloth.onpointerleave=()=>{hand=null;hover(null)};
+cloth.onclick=e=>{const b=e.target.closest('button');if(phase==='pick'&&b&&e.detail===0)toggle(+b.dataset.k)};
+const fit=new ResizeObserver(()=>{if(S.view!=='felt'||!cloth.clientWidth)return;const w=W,h=H;size();if(!w||(w===W&&h===H))return;for(const c of C){if(phase==='pick')Object.assign(c,seat(c));else{c.x*=W/w;c.y*=H/h}put(c)}});fit.observe(cloth);
+
+// 카드 스치는 소리(기본은 꺼짐)
+let ac=null,gain,sound=false;
+function hiss(v){if(ac)gain.gain.setTargetAtTime(sound?v*(.05+Math.random()*.09):0,ac.currentTime,.04)}
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-label',sound?'카드 소리 끄기':'카드 소리 켜기');$('snd').setAttribute('aria-pressed',sound);toast(sound?'카드 소리를 켰어요':'카드 소리를 껐어요');
+  if(!ac)try{ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=b;n.loop=true;q.type='bandpass';q.frequency.value=2600;q.Q.value=.6;gain=ac.createGain();gain.gain.value=0;n.connect(q).connect(gain).connect(ac.destination);n.start()}catch{ac=null}
+  hiss(0)};
+const LIKE='tarot-like-v1';let memLike=[];const likes=()=>{try{return JSON.parse(localStorage.getItem(LIKE))||[]}catch{return memLike}};
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5S4 14.8 4 9.3A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.3c0 5.500-8 10.200-8 10.200z"/></svg>';
+const heartOf=(e,id)=>{const on=likes().includes(id);e.setAttribute('aria-pressed',on);e.setAttribute('aria-label',TOPICS.find(t=>t.id===id).title+(on?' 찜 빼기':' 찜하기'))};
+function like(id){const a=likes(),on=a.includes(id),b=on?a.filter(x=>x!==id):[id,...a];memLike=b;try{localStorage.setItem(LIKE,JSON.stringify(b))}catch{}
+  toast(on?'찜에서 뺐어요':'찜 탭에 담았어요');if(cat==='찜')drawTopics();else for(const e of document.querySelectorAll('#topics .heart'))heartOf(e,e.dataset.h)}
+const CATS=[...new Set(TOPICS.map(t=>t.cat)),'찜'];let cat=CATS[0];
+$('tabs').innerHTML=CATS.map(c=>`<button role="tab" data-c="${c}">${c}</button>`).join('');
+function drawTopics(){for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.c===cat);
+  const a=cat==='찜'?likes().map(id=>TOPICS.find(t=>t.id===id)).filter(Boolean):TOPICS.filter(t=>t.cat===cat).sort((a,b)=>(a.id==='newyear')-(b.id==='newyear'));
+  $('topics').innerHTML=a.map(t=>`<div class="row"><button class="topic" data-t="${t.id}"><img src="cards/${t.img}.jpg" alt=""><span><b>${t.title}</b><small>${DESC[t.id]}</small></span></button><button class="heart" data-h="${t.id}">${HEART}</button></div>`).join('')||'<p class="sub mid" id="nolike">마음에 드는 제목 옆 하트를 누르면<br>여기에 모여요</p>';
+  for(const e of $('topics').querySelectorAll('.heart'))heartOf(e,e.dataset.h)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;drawTopics()}};drawTopics();
+const begin=id=>{S={topic:id,view:'felt',deal:[],picks:[],up:[],done:[],cur:0,at:0,back:''};show('felt');startWash()};
+$('topics').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.h?like(b.dataset.h):begin(b.dataset.t)};$('leadgo').onclick=()=>begin('newyear');
+$('feltgo').onclick=()=>{if(phase==='wash')return gather();if(phase!=='pick')return;hiss(0);S.up=[];S.done=[];S.cur=topic().pick?S.picks[0]:0;show('table')};
+
+const solo=()=>topic().pick&&!S.done.length;
+function drawTable(){
+  $('three').className=solo()?'one':topic().pick?'four':'';$('three').innerHTML=S.deal.map((_,k)=>`<button data-k="${k}" aria-label="${k+1}순위 카드"><span class="card">${'<span class="back"></span>'+face(card(k))}</span><span>${S.done.includes(k)?'다 들었어요':topic().pick?'':nth(k)}</span></button>`).join('');
+  [...$('three').children].forEach((b,k)=>{if(S.up.includes(k)){b.classList.add('up');b.firstChild.classList.add('open')}});
+  if(solo()){[...$('three').children].forEach((b,k)=>b.hidden=k!==S.cur);const c=S.cur,d=S.deal;if(!S.up.includes(c))setTimeout(()=>{if(S.view==='table'&&S.deal===d&&S.cur===c&&!S.up.includes(c))turn(c)},650)}
+  mark()}
+function mark(){const c=card(S.cur),up=S.up.includes(S.cur);
+  [...$('three').children].forEach((b,k)=>{b.classList.toggle('now',k===S.cur);b.setAttribute('aria-label',S.up.includes(k)?`${k+1}순위, ${card(k).name}`:`${k+1}순위 카드, 뒷면`)});
+  $('tabhead').textContent=up?(solo()?'이 카드가 나왔어요':c.name):topic().pick?(S.done.length?'다음으로 끌리는 카드를 눌러 주세요':'고른 카드를 뒤집을게요'):`${ord[S.cur]} 번째 카드를 뒤집어 볼까요`;
+  $('tabmsg').textContent=solo()?'':up?c.key:'카드를 눌러 주세요';$('listen').textContent=up?(S.done.includes(S.cur)?'한 번 더 듣기':'풀이 듣기'):'뒤집기'}
+function turn(k){S.cur=k;if(!S.up.includes(k)){S.up.push(k);const b=$('three').children[k];b.classList.add('up');b.firstChild.classList.add('open');mark()}else{S.at=0;show('read')}}
+$('three').onclick=e=>{const b=e.target.closest('button');if(b)turn(+b.dataset.k)};
+$('listen').onclick=()=>turn(S.cur);
+
+let bigId='';
+function drawRead(){const c=card(S.cur);S.at=Math.min(S.at,topic().steps.length-1);
+  if(bigId!==c.id||!$('big').firstChild){$('big').innerHTML=flat(c);bigId=c.id}
+  $('herorank').textContent=topic().pick?'내가 고른 카드':`${ord[S.cur]} 번째 카드`;$('heroname').textContent=c.name;$('herokey').textContent=c.key;
+  $('bar').innerHTML=topic().steps.map((_,i)=>`<i class="${i<=S.at?'on':''}"></i>`).join('');
+  const ps=c.steps[S.at];$('say').className='body';$('say').innerHTML=`<h3 id="step">${topic().steps[S.at]}</h3>`+ps.map((p,i)=>`<p style="animation-delay:${(.2+i*1.7).toFixed(1)}s">${p}</p>`).join('');markKeep();
+  $('next').textContent=S.at<topic().steps.length-1?'다음':'마치기';$('prev').hidden=!S.at;$('main').scrollTop=0;
+  clearTimeout(showT);shown=calm;if(!calm)showT=setTimeout(()=>shown=true,ps.length*1700-600)}
+// 글이 다 나오기 전에 누르면 먼저 전부 보여 주고, 한 번 더 눌러야 넘어가요
+let shown=true,showT=0;const reveal=()=>{clearTimeout(showT);shown=true;$('say').className='body all'};
+const next=()=>{if(!shown)return reveal();if(S.at<topic().steps.length-1){S.at++;drawRead()}else{if(!S.done.includes(S.cur))S.done.push(S.cur);show('end')}};
+const prev=()=>{if(S.at){S.at--;drawRead()}};
+$('say').onclick=reveal;$('next').onclick=next;$('prev').onclick=prev;
+$('skip').onclick=()=>{const k=S.deal.findIndex((_,k)=>k!==S.cur&&!S.up.includes(k));if(k>=0)S.cur=k;show('table')};
+addEventListener('keydown',e=>{if(S.view!=='read')return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+
+function openAll(on){$('all').hidden=!on;$('openall').textContent=on?'전체 풀이 접기':'전체 풀이 보기';$('openall').setAttribute('aria-expanded',on)}
+$('openall').onclick=()=>{const on=$('all').hidden;openAll(on);if(on)$('all').scrollIntoView({behavior:'smooth',block:'start'})};
+function drawEnd(){const c=card(S.cur),left=S.deal.map((_,k)=>k).find(k=>!S.done.includes(k));
+  $('endcard').innerHTML=flat(c);markKeep();$('sum').textContent=c.sum.replace(', ',',\n');openAll(false);
+  $('endmsg').textContent=left===undefined?'제일 와닿은 이야기만 가져가세요':'내 이야기 같지 않았다면 다음 카드도 들어 보세요';
+  $('nextcard').textContent=left===undefined?'고른 카드 다시 보기':topic().pick?'다른 카드도 보기':`${ord[left]} 번째 카드 보기`;
+  $('alltext').innerHTML=c.steps.map((s,i)=>`<h3>${topic().steps[i]}</h3>`+s.map(t=>`<p>${t}</p>`).join('')).join('')}
+$('endhome').onclick=()=>leave();
+$('nextcard').onclick=()=>{S.cur=S.deal.map((_,k)=>k).find(k=>!S.done.includes(k))??0;show('table')};
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=restart;
+const h=window.claude?.hot,start=d=>{if(d?.topic&&!TOPICS.some(t=>t.id===d.topic))d=null;if(d?.view){S={...S,...d};if(!TONE[S.view]||S.view==='kept'||S.view!=='home'&&S.view!=='saved'&&S.view!=='deck'&&S.view!=='felt'&&S.deal.length<3)S.view='home'}show(S.view);if(S.view==='felt'){if(S.spread){size();if(topic().pick)cloth.dataset.four=1;else delete cloth.dataset.four;C.forEach(c=>{Object.assign(c,seat(c));put(c)});ready()}else startWash()}};
+h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
