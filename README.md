@@ -3,6 +3,8 @@
 카드를 손으로 휘저어 섞고, 끌리는 카드를 골라 풀이를 읽는 모바일 타로 웹앱입니다.
 프레임워크와 라이브러리 없이 HTML, CSS, JavaScript만으로 만들었고, 빌드 과정도 없습니다.
 
+**[▶ 바로 써 보기](https://yeye921.github.io/tarot-haru/)** (모바일 화면에 맞춰 만들었고, PC에서도 열립니다)
+
 <p align="center">
   <img src="docs/demo.gif" width="300" alt="카드를 휘저어 섞고, 모아서 펼친 뒤, 세 장을 골라 뒤집는 화면">
 </p>
